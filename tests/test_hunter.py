@@ -133,6 +133,42 @@ class JobFilters(unittest.TestCase):
         self.assertEqual(jobs.how_to_apply(text), "Lien : https://acme.io/careers/1")
 
 
+class BoardJobs(unittest.TestCase):
+    NOW = datetime(2026, 12, 1, tzinfo=timezone.utc)
+
+    def job(self, **kw):
+        base = {"title": "Python Engineer", "text": "We use Django.", "location": "Monde entier",
+                "level": "Mid-level", "published": self.NOW - timedelta(days=1)}
+        return dict(base, **kw)
+
+    def test_open_recent_python_job_matches(self):
+        self.assertTrue(jobs.board_matches(self.job(), self.NOW))
+        self.assertTrue(jobs.board_matches(self.job(location="Europe"), self.NOW))
+
+    def test_country_locked_old_or_leadership_jobs_are_rejected(self):
+        self.assertFalse(jobs.board_matches(self.job(location="USA"), self.NOW))
+        self.assertFalse(jobs.board_matches(self.job(published=self.NOW - timedelta(days=30)), self.NOW))
+        self.assertFalse(jobs.board_matches(self.job(level="Director"), self.NOW))
+        self.assertFalse(jobs.board_matches(self.job(title="Principal Python Engineer"), self.NOW))
+        self.assertFalse(jobs.board_matches(self.job(title="Designer", text="Figma"), self.NOW))
+
+    def test_real_jobs_rank_above_ai_training_gigs(self):
+        real = jobs.board_score(self.job(), self.NOW)
+        gig = jobs.board_score(self.job(title="Python Coding Specialist - AI Trainer"), self.NOW)
+        self.assertGreater(real, gig)
+
+
+class BountyQueries(unittest.TestCase):
+    def test_fast_pass_only_searches_fresh_bounties_in_all_languages(self):
+        now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        with mock.patch.object(hunter, "FRESH_ONLY", True):
+            queries = hunter.search_queries(now)
+        self.assertEqual(len(queries), len(hunter.FRESH_TEMPLATES))
+        self.assertTrue(all("created:>2026-11-28" in q and "language:" not in q for q in queries))
+        with mock.patch.object(hunter, "FRESH_ONLY", False):
+            self.assertGreater(len(hunter.search_queries(now)), len(queries))
+
+
 class StartupReadiness(unittest.TestCase):
     ISSUE = {"repo": "a/b", "number": 1, "body": "x" * 200, "comments": 1, "good_label": "good first issue"}
     EXTERNAL = [{"merged_at": "t", "author_association": "CONTRIBUTOR", "user": {"type": "User"}}] * 3

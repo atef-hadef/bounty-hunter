@@ -66,9 +66,19 @@ QUERY_TEMPLATES = [
     "is:issue is:open language:{lang} label:bounty",
 ]
 SEARCH_PAGES = 2
+# Primes créées ces derniers jours, tous langages confondus : vérifiées à chaque
+# passage (toutes les 15 min) pour arriver avant les autres chasseurs.
+FRESH_TEMPLATES = [
+    'is:issue is:open label:"💎 Bounty" created:>{since}',
+    "is:issue is:open commenter:app/algora-pbc created:>{since}",
+    "is:issue is:open commenter:app/opirebot created:>{since}",
+]
+FRESH_DAYS = env_int("BOUNTY_FRESH_DAYS", 3)
+FRESH_ONLY = os.environ.get("BOUNTY_FRESH_ONLY") == "1"
 
 MAX_COMMENTS = env_int("MAX_COMMENTS", 8)
-MIN_STARS, MAX_STARS = env_int("MIN_STARS", 50), env_int("MAX_STARS", 3000)
+# Les grands dépôts paient aussi : la concurrence est filtrée par les commentaires et /attempt.
+MIN_STARS, MAX_STARS = env_int("MIN_STARS", 50), env_int("MAX_STARS", 100000)
 MAX_PUSH_AGE = timedelta(days=env_int("MAX_PUSH_DAYS", 14))
 SUMMARY_LEN = 280
 BOUNTY_DAILY = env_int("BOUNTY_DAILY", 3)
@@ -120,7 +130,8 @@ def http_get_json(url, params=None, timeout=60, attempts=4):
     for attempt in range(attempts):
         last = attempt == attempts - 1
         try:
-            r = requests.get(url, params=params, timeout=timeout)
+            r = requests.get(url, params=params, timeout=timeout,
+                             headers={"User-Agent": "job-watcher/1.0"})
             if r.status_code >= 500 and not last:
                 raise requests.HTTPError(f"{r.status_code}")
             r.raise_for_status()
@@ -187,22 +198,28 @@ def gh_get(session, path, params=None):
     raise RuntimeError(f"échec après plusieurs essais : {url}")
 
 
+def search_queries(now=None):
+    since = ((now or datetime.now(timezone.utc)) - timedelta(days=FRESH_DAYS)).strftime("%Y-%m-%d")
+    queries = [tpl.format(since=since) for tpl in FRESH_TEMPLATES]
+    if not FRESH_ONLY:
+        queries += [tpl.format(lang=lang) for lang in LANGUAGES for tpl in QUERY_TEMPLATES]
+    return queries
+
+
 def search_issues(session):
     found = {}
-    for lang in LANGUAGES:
-        for tpl in QUERY_TEMPLATES:
-            q = tpl.format(lang=lang)
-            for page in range(1, SEARCH_PAGES + 1):
-                data = gh_get(session, "/search/issues", {
-                    "q": q, "sort": "updated", "order": "desc", "per_page": 100, "page": page,
-                })
-                items = data.get("items", [])
-                for it in items:
-                    if "pull_request" not in it:
-                        found.setdefault(it["html_url"], it)
-                log(f"  « {q} » page {page} : {len(items)} résultats")
-                if len(items) < 100:
-                    break
+    for q in search_queries():
+        for page in range(1, SEARCH_PAGES + 1):
+            data = gh_get(session, "/search/issues", {
+                "q": q, "sort": "updated", "order": "desc", "per_page": 100, "page": page,
+            })
+            items = data.get("items", [])
+            for it in items:
+                if "pull_request" not in it:
+                    found.setdefault(it["html_url"], it)
+            log(f"  « {q} » page {page} : {len(items)} résultats")
+            if len(items) < 100:
+                break
     return list(found.values())
 
 

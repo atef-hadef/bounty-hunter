@@ -18,7 +18,7 @@ on:
       mode:
         # « auto » sert au déclencheur externe (cron-job.org, toutes les 15 min) :
         # passage complet dans le premier quart d'heure, issues startup seulement sinon.
-        description: "full = tout, fast = issues startup seulement, auto = selon l'heure"
+        description: "full = tout, fast = primes fraîches + issues startup, auto = selon l'heure"
         type: choice
         options: [full, fast, auto]
         default: full
@@ -61,16 +61,18 @@ jobs:
           [ "$MODE" = "fast" ] && fast=true
           [ "$MODE" = "auto" ] && [ $((10#$(date -u +%M))) -ge 15 ] && fast=true
           echo "fast=$fast" >> "$GITHUB_OUTPUT"
-          echo "Passage rapide (issues startup seulement) : $fast"
+          echo "Passage rapide (primes fraîches + issues startup) : $fast"
 
       # Chaque flux est indépendant : si l'un plante, les autres tournent quand même
       # et le salon #statut reçoit une alerte.
+      # Passage rapide : seulement les primes créées ces derniers jours (3 recherches).
       - name: Hunt bounties
         id: bounties
-        if: steps.plan.outputs.fast != 'true'
         continue-on-error: true
         timeout-minutes: 8
         env:
+          BOUNTY_FRESH_ONLY: ${{ steps.plan.outputs.fast == 'true' && '1' || '' }}
+          BOUNTY_FRESH_DAYS: ${{ vars.BOUNTY_FRESH_DAYS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -101,6 +103,7 @@ jobs:
           JOB_REQUIRE: ${{ vars.JOB_REQUIRE }}
           JOB_OPEN_ONLY: ${{ vars.JOB_OPEN_ONLY }}
           JOBS_DAILY: ${{ vars.JOBS_DAILY }}
+          JOB_MAX_AGE_DAYS: ${{ vars.JOB_MAX_AGE_DAYS }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: python jobs.py
 

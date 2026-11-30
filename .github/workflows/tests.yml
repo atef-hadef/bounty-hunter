@@ -20,6 +20,6 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Syntaxe
-        run: python -m py_compile hunter.py jobs.py startups.py status.py
+        run: python -m py_compile hunter.py jobs.py job_boards.py startups.py status.py
       - name: Tests hors ligne
         run: python -m unittest discover -s tests -v

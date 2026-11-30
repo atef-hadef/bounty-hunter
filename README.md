@@ -9,8 +9,8 @@ envoyées.
 
 | Salon | Script | Ce que tu reçois | Maximum |
 |---|---|---|---|
-| `#bounties` | `hunter.py` | Primes Algora/Opire : argent confirmé par le bot, 0 concurrent, aucune PR liée, financeur qui a déjà payé | 3 / jour |
-| `#jobs` | `jobs.py` | Offres « Who is hiring » de Hacker News : télétravail ouvert à l'international, Python, pas de poste de direction | 3 / jour |
+| `#bounties` | `hunter.py` | Primes Algora/Opire : argent confirmé par le bot, 0 concurrent, aucune PR liée, financeur qui a déjà payé. Rares : quelques-unes par mois, parfois aucune | 3 / jour |
+| `#jobs` | `jobs.py` + `job_boards.py` | Offres Python en télétravail ouvertes au monde, à l'Europe ou à l'Afrique, publiées depuis moins de 7 jours, hors postes de direction. Sources : Himalayas, Jobicy, Remotive (chaque jour) et Hacker News « Who is hiring » (chaque mois) | 3 / jour |
 | `#startup` | `startups.py` | Nouvelles issues chez de jeunes startups YC qui recrutent, prêtes à démarrer | 2 / jour |
 | `#statut` | `status.py` | Alerte si un flux plante, message quand il se rétablit, bilan chaque matin vers 8 h (heure de Tunis) | — |
 
@@ -40,6 +40,9 @@ GitHub peut retarder un passage planifié, et sur certains comptes récents il n
 - Token : *fine-grained*, limité au dépôt `bounty-hunter`, permission **Actions : Read and write** uniquement.
   Il n'est stocké que chez cron-job.org. À renouveler avant son expiration.
 
+Chaque passage rapide vérifie aussi les primes créées ces 3 derniers jours, tous langages
+confondus : une nouvelle prime est repérée en 15 minutes au plus, avant que d'autres s'y inscrivent.
+
 Si les deux déclencheurs tournent à la même heure, ce n'est pas grave : les passages s'enchaînent
 et une annonce n'est jamais envoyée deux fois.
 
@@ -66,9 +69,11 @@ Ne colle jamais un webhook ou un token ailleurs que dans ces secrets.
 | `MAX_ATTEMPTS` | 0 | concurrents tolérés sur une prime |
 | `REQUIRE_PAYER_HISTORY` | 1 | `0` = accepter aussi les financeurs sans historique de paiement |
 | `EXCLUDED_REPOS` | — | dépôts à ignorer, `owner/repo,owner/repo` |
-| `MIN_STARS` / `MAX_STARS` | 50 / 3000 | taille des dépôts pour les primes |
+| `MIN_STARS` / `MAX_STARS` | 50 / 100000 | taille des dépôts pour les primes |
 | `MAX_COMMENTS` / `MAX_PUSH_DAYS` | 8 / 14 | activité des primes |
 | `JOB_KEYWORDS` / `JOB_REQUIRE` | `python,django,fastapi,flask` / `remote` | mots-clés des offres |
+| `JOB_MAX_AGE_DAYS` | 7 | âge maximal d'une offre des sites d'emploi |
+| `BOUNTY_FRESH_DAYS` | 3 | « fraîche » = prime créée depuis moins de N jours |
 | `JOB_OPEN_ONLY` | 1 | `0` = accepter aussi les offres sans zone précisée |
 | `MIN_BATCH_YEAR` / `MAX_TEAM_SIZE` / `REQUIRE_HIRING` | année − 3 / 60 / 1 | choix des startups |
 | `ISSUE_MAX_AGE_HOURS` | 72 | âge maximal d'une issue startup |
@@ -101,5 +106,5 @@ Options de chaque script : `--dry-run` (afficher sans envoyer), `--seed` (tout m
 |---|---|
 | Pas de bilan dans `#statut` un matin | Le système est arrêté : regarde l'onglet Actions (quota de minutes épuisé, workflow désactivé). |
 | `⚠ Secret … absent` dans le journal | Le webhook de ce salon n'est pas configuré. |
-| `#bounties` vide pendant des jours | Normal : les primes payées et sans concurrence sont rares. |
+| `#bounties` vide pendant des jours | Normal : en novembre 2026, presque toutes les primes avaient déjà plusieurs concurrents quelques heures après leur création. Le système les attrape dès leur création. |
 | Exécution rouge dans Actions | Un flux a planté. L'alerte détaillée est dans `#statut`, les autres flux ont continué. |

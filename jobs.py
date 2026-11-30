@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Offres d'emploi de startups : fil mensuel « Ask HN: Who is hiring? ».
+"""Offres d'emploi en télétravail ouvertes à l'international.
 
-Source : API publique Algolia de Hacker News (gratuite, sans clé).
-Garde les offres qui contiennent tous les mots de JOB_REQUIRE et au moins un
-mot de JOB_KEYWORDS, puis les envoie sur Discord/Telegram (10 max par passage).
+Sources (gratuites, sans clé) :
+  - fil mensuel « Ask HN: Who is hiring? » (API Algolia de Hacker News) ;
+  - Himalayas, Jobicy et Remotive (voir job_boards.py), mis à jour chaque jour.
+Garde les offres Python ouvertes au monde, à l'Europe ou à l'Afrique, hors postes
+de direction, puis envoie les meilleures du jour sur Discord/Telegram.
 
 Variables d'environnement :
   JOB_KEYWORDS                 défaut "python,django,fastapi,flask"
   JOB_REQUIRE                  défaut "remote"
   JOB_OPEN_ONLY                défaut 1 : seulement les offres ouvertes à l'international
   JOBS_DAILY                   offres envoyées par jour, les meilleures (défaut 3)
+  JOB_MAX_AGE_DAYS             âge maximal d'une offre des sites (défaut 7)
   DISCORD_JOBS_WEBHOOK_URL     salon dédié (obligatoire pour Discord)
   TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
 
@@ -22,16 +25,21 @@ import html
 import os
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
 import hunter
+import job_boards
 
 ALGOLIA = "https://hn.algolia.com/api/v1"
 SEEN_FILE = Path(__file__).with_name("seen_jobs.json")
 JOBS_DAILY = hunter.env_int("JOBS_DAILY", 3)
 OPEN_ONLY = (os.environ.get("JOB_OPEN_ONLY") or "1") == "1"
+MAX_AGE_DAYS = hunter.env_int("JOB_MAX_AGE_DAYS", 7)
+# Petites missions d'entraînement d'IA, pas un vrai poste : classées en dernier.
+GIG_RE = re.compile(r"\bai train|annotat|\brater\b|evaluat|\btutor\b|talent pool|\bexpert\b", re.I)
 SUMMARY_LEN = 350
 TOO_SENIOR_RE = re.compile(r"\b(?:staff|principal|director|vp|head of|cto|architect)\b", re.I)
 JUNIOR_RE = re.compile(r"\b(?:junior|mid[- ]?level|intermediate|new grad|entry[- ]level|any level)\b", re.I)
@@ -149,7 +157,14 @@ def how_to_apply(text):
     return "Voir l'offre complète sur HN (lien du titre)"
 
 
-def find_jobs(seen):
+def _summary(text):
+    summary = re.sub(r"\s+", " ", text).strip()
+    if len(summary) > SUMMARY_LEN:
+        summary = summary[:SUMMARY_LEN].rsplit(" ", 1)[0] + "…"
+    return summary or "(voir l'offre)"
+
+
+def hn_jobs(seen):
     title, posts = latest_thread()
     hunter.log(f"{title} : {len(posts)} offres.")
     jobs = []
@@ -161,22 +176,87 @@ def find_jobs(seen):
         if not matches(text):
             continue
         header, _, body = text.partition("\n")
-        summary = re.sub(r"\s+", " ", body).strip()
-        if len(summary) > SUMMARY_LEN:
-            summary = summary[:SUMMARY_LEN].rsplit(" ", 1)[0] + "…"
         jobs.append({
             "url": url,
             "company": company_of(text),
             "header": header[:256],
-            "summary": summary or "(voir l'offre)",
-            "created_at": p.get("created_at", ""),
+            "summary": _summary(body),
             "open": accessibility(text) == 2,
+            "where": "ouvert à l'international",
             "apply": how_to_apply(text),
+            "source": "Hacker News · Who is hiring",
             "score": job_score(text),
         })
-    jobs.sort(key=lambda j: j["score"], reverse=True)
-    hunter.log(f"{len(jobs)} nouvelle(s) offre(s) correspondante(s).")
     return jobs
+
+
+def board_matches(j, now):
+    """Filtre une offre d'un site : Python, ouverte au monde/Europe/Afrique, récente, accessible."""
+    title, text = j["title"], j["text"]
+    if j["location"] != "Monde entier" and not OPEN_RE.search(j["location"] or ""):
+        return False
+    if HARD_LOCK_RE.search(text):
+        return False
+    too_senior = TOO_SENIOR_RE.search(title) or "director" in j["level"].lower()
+    if too_senior and not JUNIOR_RE.search(title):
+        return False
+    if not j["published"] or (now - j["published"]).days > MAX_AGE_DAYS:
+        return False
+    low = f"{title}\n{text}".lower()
+    return any(re.search(rf"\b{re.escape(w)}\b", low) for w in KEYWORDS)
+
+
+def board_score(j, now):
+    title, low = j["title"].lower(), j["text"].lower()
+    s = 20
+    s += 15 if any(re.search(rf"\b{re.escape(w)}\b", title) for w in KEYWORDS) else 0
+    s += 10 if JUNIOR_RE.search(f"{j['title']} {j['level']}") or "mid" in j["level"].lower() else 0
+    s += max(0, MAX_AGE_DAYS - (now - j["published"]).days)  # fraîcheur
+    s += 5 if re.search(r"\bcontract(?:or)?\b|\bfreelance\b", low) else 0
+    s += 5 if re.search(r"open[- ]source|github", low) else 0
+    s -= 10 if re.search(r"\b(?:10|8|7)\+? years\b", low) else 0
+    s -= 40 if GIG_RE.search(title) else 0
+    return s
+
+
+def board_jobs(seen):
+    now = datetime.now(timezone.utc)
+    jobs = []
+    for j in job_boards.fetch_all(KEYWORDS[:2]):
+        if j["url"] in seen or not board_matches(j, now):
+            continue
+        jobs.append({
+            "url": j["url"],
+            "company": j["company"],
+            "header": f"{j['company']} | {j['title']} | {j['location']}"[:256],
+            "summary": _summary(j["text"]),
+            "open": True,
+            "where": f"ouvert : {j['location']}",
+            "apply": f"Lien : {j['apply']}",
+            "source": j["source"],
+            "score": board_score(j, now),
+        })
+    return jobs
+
+
+def find_jobs(seen):
+    jobs = []
+    for name, finder in (("Hacker News", hn_jobs), ("sites d'offres", board_jobs)):
+        try:
+            jobs += finder(seen)
+        except Exception as e:  # une source en panne ne bloque pas l'autre
+            hunter.log(f"⚠ {name} indisponible : {type(e).__name__}: {e}")
+    # Une même entreprise n'occupe qu'une place : la meilleure de ses offres.
+    jobs.sort(key=lambda j: j["score"], reverse=True)
+    best, companies = [], set()
+    for j in jobs:
+        key = j["company"].strip().lower()
+        if key and key in companies:
+            continue
+        companies.add(key)
+        best.append(j)
+    hunter.log(f"{len(best)} nouvelle(s) offre(s) correspondante(s).")
+    return best
 
 
 def discord_payload(j):
@@ -187,14 +267,14 @@ def discord_payload(j):
                     "description": j["summary"][:4000], "color": 0x3498DB,
                     "fields": [
                         {"name": "✅ Déjà vérifié pour toi", "value":
-                         "• Télétravail ouvert à l'international (pas réservé aux US)\n"
+                         f"• Télétravail {j['where']} (pas réservé aux US)\n"
                          "• Python dans l'offre, pas un poste de direction\n"
-                         "• Publiée ce mois-ci sur HN Who is hiring", "inline": False},
+                         f"• Publiée récemment sur {j['source']}", "inline": False},
                         {"name": "👉 Postuler maintenant", "value":
                          f"{j['apply']}\nMessage court en anglais : 2 lignes sur toi + "
                          "lien vers tes PR open source + ton GitHub.", "inline": False},
                     ],
-                    "footer": {"text": f"Score {j['score']} · Source : Hacker News · Who is hiring"}}],
+                    "footer": {"text": f"Score {j['score']} · Source : {j['source']}"}}],
     }
 
 
