@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "counts": {
     "jobs": 3,
-    "startups": 2
+    "startups": 1
   },
   "history": {
     "2026-11-27": {
@@ -23,6 +23,10 @@
       "startups": 2
     },
     "2026-12-02": {
+      "jobs": 3,
+      "startups": 2
+    },
+    "2026-12-03": {
       "jobs": 3,
       "startups": 2
     }
