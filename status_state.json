@@ -1,5 +1,7 @@
 {
-  "last_alert": {},
+  "last_alert": {
+    "bounties": "2026-12-08T16:09:42.784587Z"
+  },
   "last_report": "2026-12-08",
   "failures": {
     "2026-12-02": {
@@ -12,7 +14,7 @@
       "bounties": 3
     },
     "2026-12-08": {
-      "bounties": 1
+      "bounties": 2
     }
   }
 }
