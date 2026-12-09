@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "counts": {
     "jobs": 3,
     "startups": 2
@@ -43,6 +43,10 @@
       "startups": 1
     },
     "2026-12-07": {
+      "jobs": 3,
+      "startups": 2
+    },
+    "2026-12-08": {
       "jobs": 3,
       "startups": 2
     }
