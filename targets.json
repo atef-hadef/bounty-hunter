@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T20:30:44.879971Z",
+  "updated": "2026-12-31T20:30:51.790762Z",
   "targets": [
     {
       "repo": "reflex-dev/reflex",
@@ -8,9 +8,9 @@
       "team_size": 15,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/reflex",
-      "stars": 29127,
+      "stars": 29132,
       "language": "Python",
-      "contributors": 293
+      "contributors": 294
     },
     {
       "repo": "reflex-dev/xy",
@@ -19,7 +19,7 @@
       "team_size": 15,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/reflex",
-      "stars": 1930,
+      "stars": 1973,
       "language": "Python",
       "contributors": 21
     },
@@ -30,9 +30,9 @@
       "team_size": 6,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/nango",
-      "stars": 13552,
+      "stars": 13584,
       "language": "TypeScript",
-      "contributors": 280
+      "contributors": 281
     },
     {
       "repo": "rivet-dev/agents",
@@ -41,9 +41,20 @@
       "team_size": 7,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/rivet",
-      "stars": 1679,
+      "stars": 1683,
       "language": "TypeScript",
       "contributors": 16
+    },
+    {
+      "repo": "rivet-dev/dynamic-apps",
+      "company": "Rivet",
+      "batch": "Winter 2023",
+      "team_size": 7,
+      "hiring": true,
+      "yc_url": "https://www.ycombinator.com/companies/rivet",
+      "stars": 1051,
+      "language": "TypeScript",
+      "contributors": 2
     },
     {
       "repo": "rivet-dev/open-orange",
@@ -52,20 +63,9 @@
       "team_size": 7,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/rivet",
-      "stars": 980,
+      "stars": 992,
       "language": "TypeScript",
       "contributors": 8
-    },
-    {
-      "repo": "rivet-dev/workflows",
-      "company": "Rivet",
-      "batch": "Winter 2023",
-      "team_size": 7,
-      "hiring": true,
-      "yc_url": "https://www.ycombinator.com/companies/rivet",
-      "stars": 248,
-      "language": "TypeScript",
-      "contributors": 4
     },
     {
       "repo": "twentyhq/twenty",
@@ -74,9 +74,20 @@
       "team_size": 11,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/twenty",
-      "stars": 62682,
+      "stars": 63003,
       "language": "TypeScript",
       "contributors": 464
+    },
+    {
+      "repo": "twentyhq/favicon",
+      "company": "Twenty",
+      "batch": "Summer 2023",
+      "team_size": 11,
+      "hiring": true,
+      "yc_url": "https://www.ycombinator.com/companies/twenty",
+      "stars": 454,
+      "language": "TypeScript",
+      "contributors": 9
     },
     {
       "repo": "Skyvern-AI/skyvern",
@@ -85,7 +96,7 @@
       "team_size": 11,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/skyvern",
-      "stars": 23751,
+      "stars": 23797,
       "language": "Python",
       "contributors": 92
     },
@@ -96,9 +107,31 @@
       "team_size": 11,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/skyvern",
-      "stars": 1002,
+      "stars": 1016,
       "language": "Python",
       "contributors": 9
+    },
+    {
+      "repo": "HarnessRouter/harnessrouter",
+      "company": "HarnessRouter",
+      "batch": "Summer 2023",
+      "team_size": 3,
+      "hiring": true,
+      "yc_url": "https://www.ycombinator.com/companies/harnessrouter",
+      "stars": 4869,
+      "language": "Python",
+      "contributors": 70
+    },
+    {
+      "repo": "HarnessRouter/starter-kit",
+      "company": "HarnessRouter",
+      "batch": "Summer 2023",
+      "team_size": 3,
+      "hiring": true,
+      "yc_url": "https://www.ycombinator.com/companies/harnessrouter",
+      "stars": 84,
+      "language": "JavaScript",
+      "contributors": 2
     },
     {
       "repo": "TracecatHQ/tracecat",
@@ -107,7 +140,7 @@
       "team_size": null,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/tracecat",
-      "stars": 3968,
+      "stars": 3990,
       "language": "Python",
       "contributors": 50
     },
@@ -118,7 +151,7 @@
       "team_size": 12,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/unsloth-ai",
-      "stars": 85113,
+      "stars": 86231,
       "language": "Python",
       "contributors": 437
     },
@@ -129,9 +162,9 @@
       "team_size": 12,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/unsloth-ai",
-      "stars": 379,
+      "stars": 382,
       "language": "Python",
-      "contributors": 150
+      "contributors": 157
     },
     {
       "repo": "confident-ai/deepeval",
@@ -140,7 +173,7 @@
       "team_size": 7,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/confident-ai",
-      "stars": 20465,
+      "stars": 20567,
       "language": "Python",
       "contributors": 362
     },
@@ -151,7 +184,7 @@
       "team_size": 7,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/confident-ai",
-      "stars": 3177,
+      "stars": 3185,
       "language": "Python",
       "contributors": 35
     },
@@ -162,20 +195,9 @@
       "team_size": 5,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/browser-use",
-      "stars": 124278,
+      "stars": 124766,
       "language": "Python",
       "contributors": 360
-    },
-    {
-      "repo": "browser-use/jev-ultrafast",
-      "company": "Browser Use",
-      "batch": "Winter 2025",
-      "team_size": 5,
-      "hiring": true,
-      "yc_url": "https://www.ycombinator.com/companies/browser-use",
-      "stars": 25115,
-      "language": "Python",
-      "contributors": 2
     },
     {
       "repo": "browser-use/browser-harness",
@@ -184,9 +206,31 @@
       "team_size": 5,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/browser-use",
-      "stars": 19575,
+      "stars": 19648,
       "language": "Python",
       "contributors": 86
+    },
+    {
+      "repo": "browser-use/web-ui",
+      "company": "Browser Use",
+      "batch": "Winter 2025",
+      "team_size": 5,
+      "hiring": true,
+      "yc_url": "https://www.ycombinator.com/companies/browser-use",
+      "stars": 16712,
+      "language": "Python",
+      "contributors": 55
+    },
+    {
+      "repo": "trycua/hermes-cua-spaces",
+      "company": "Cua",
+      "batch": "Spring 2025",
+      "team_size": 3,
+      "hiring": true,
+      "yc_url": "https://www.ycombinator.com/companies/cua",
+      "stars": 113,
+      "language": "Python",
+      "contributors": 3
     },
     {
       "repo": "traceroot-ai/traceroot",
@@ -195,9 +239,9 @@
       "team_size": 4,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/traceroot",
-      "stars": 1725,
+      "stars": 1771,
       "language": "TypeScript",
-      "contributors": 113
+      "contributors": 127
     },
     {
       "repo": "fosrl/pangolin",
@@ -206,9 +250,9 @@
       "team_size": 3,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/pangolin",
-      "stars": 24382,
+      "stars": 24489,
       "language": "TypeScript",
-      "contributors": 142
+      "contributors": 143
     },
     {
       "repo": "fosrl/newt",
@@ -217,7 +261,7 @@
       "team_size": 3,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/pangolin",
-      "stars": 937,
+      "stars": 942,
       "language": "Go",
       "contributors": 38
     },
@@ -228,7 +272,7 @@
       "team_size": 3,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/pangolin",
-      "stars": 355,
+      "stars": 358,
       "language": "Go",
       "contributors": 10
     },
@@ -239,7 +283,7 @@
       "team_size": 5,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/manufact",
-      "stars": 11096,
+      "stars": 11123,
       "language": "TypeScript",
       "contributors": 65
     },
@@ -261,7 +305,7 @@
       "team_size": 1,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/phone-harness",
-      "stars": 7834,
+      "stars": 7998,
       "language": "Python",
       "contributors": 4
     },
@@ -272,7 +316,7 @@
       "team_size": 1,
       "hiring": true,
       "yc_url": "https://www.ycombinator.com/companies/phone-harness",
-      "stars": 879,
+      "stars": 883,
       "language": "Python",
       "contributors": 1
     }
